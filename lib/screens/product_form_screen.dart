@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/inventory_store.dart';
 import '../models/product.dart';
@@ -33,6 +36,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late ProductCategory _category;
   late String _unit;
   DateTime? _expiryDate;
+  String? _photoBase64;
 
   static const List<String> _unitOptions = [
     'pcs',
@@ -66,9 +70,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _sellPriceController = TextEditingController(
       text: existing != null ? '${existing.sellPrice}' : '',
     );
-    _supplierController = TextEditingController(
-      text: existing?.supplier ?? '',
-    );
+    _supplierController = TextEditingController(text: existing?.supplier ?? '');
 
     _category = existing?.category ?? ProductCategory.makanan;
     _unit = existing?.unit ?? 'pcs';
@@ -76,6 +78,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _unit = 'pcs';
     }
     _expiryDate = existing?.expiryDate;
+    _photoBase64 = existing?.photoBase64;
   }
 
   @override
@@ -104,6 +107,40 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  Future<void> _pickPhoto() async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        imageQuality: 70,
+      );
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      if (mounted) setState(() => _photoBase64 = base64Encode(bytes));
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Galeri tidak dapat dibuka (izin ditolak atau tidak didukung): ${error.message ?? error.code}',
+          ),
+        ),
+      );
+    } on MissingPluginException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fitur galeri tidak tersedia di perangkat ini.'),
+        ),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Foto tidak dapat dibaca: $error')),
+      );
+    }
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -125,6 +162,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         supplier: _supplierController.text.trim(),
         expiryDate: _expiryDate,
         clearExpiryDate: _expiryDate == null,
+        photoBase64: _photoBase64,
+        clearPhoto: _photoBase64 == null,
       );
       widget.store.updateProduct(updated);
       Navigator.of(context).pop(updated.id);
@@ -140,6 +179,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         sellPrice: sellPrice,
         supplier: _supplierController.text,
         expiryDate: _expiryDate,
+        photoBase64: _photoBase64,
       );
       Navigator.of(context).pop(created.id);
     }
@@ -178,6 +218,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ...formFields,
+                        const SizedBox(height: 14),
+                        _buildPhotoPicker(context),
                         const SizedBox(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -207,6 +249,37 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       ),
     );
   }
+
+  Widget _buildPhotoPicker(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_photoBase64 != null) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.memory(
+            base64Decode(_photoBase64!),
+            height: 180,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox(
+              height: 80,
+              child: Center(child: Text('Foto tidak dapat ditampilkan.')),
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => setState(() => _photoBase64 = null),
+          child: const Text('Hapus foto'),
+        ),
+      ],
+      OutlinedButton.icon(
+        onPressed: _pickPhoto,
+        icon: const Icon(Icons.photo_library_outlined),
+        label: Text(
+          _photoBase64 == null ? 'Pilih Foto dari Galeri' : 'Ganti Foto',
+        ),
+      ),
+    ],
+  );
 
   List<Widget> _buildFieldPairs(bool isWide) {
     final nameField = TextFormField(
@@ -248,12 +321,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         border: OutlineInputBorder(),
       ),
       items: ProductCategory.values
-          .map(
-            (cat) => DropdownMenuItem(
-              value: cat,
-              child: Text(cat.label),
-            ),
-          )
+          .map((cat) => DropdownMenuItem(value: cat, child: Text(cat.label)))
           .toList(),
       onChanged: (value) {
         if (value != null) setState(() => _category = value);
@@ -267,12 +335,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         border: OutlineInputBorder(),
       ),
       items: _unitOptions
-          .map(
-            (u) => DropdownMenuItem(
-              value: u,
-              child: Text(u),
-            ),
-          )
+          .map((u) => DropdownMenuItem(value: u, child: Text(u)))
           .toList(),
       onChanged: (value) {
         if (value != null) setState(() => _unit = value);

@@ -40,6 +40,7 @@ class Product {
     required this.sellPrice,
     this.supplier = '',
     this.expiryDate,
+    this.photoBase64,
   });
 
   final String id;
@@ -53,6 +54,7 @@ class Product {
   final int sellPrice;
   final String supplier;
   final DateTime? expiryDate;
+  final String? photoBase64;
 
   StockStatus get status {
     if (stock <= 0) return StockStatus.habis;
@@ -85,7 +87,9 @@ class Product {
     int? sellPrice,
     String? supplier,
     DateTime? expiryDate,
+    String? photoBase64,
     bool clearExpiryDate = false,
+    bool clearPhoto = false,
   }) {
     return Product(
       id: id ?? this.id,
@@ -99,8 +103,43 @@ class Product {
       sellPrice: sellPrice ?? this.sellPrice,
       supplier: supplier ?? this.supplier,
       expiryDate: clearExpiryDate ? null : (expiryDate ?? this.expiryDate),
+      photoBase64: clearPhoto ? null : (photoBase64 ?? this.photoBase64),
     );
   }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'sku': sku,
+    'name': name,
+    'category': category.name,
+    'unit': unit,
+    'stock': stock,
+    'minStock': minStock,
+    'buyPrice': buyPrice,
+    'sellPrice': sellPrice,
+    'supplier': supplier,
+    'expiryDate': expiryDate?.toIso8601String(),
+    'photoBase64': photoBase64,
+  };
+
+  factory Product.fromJson(Map<String, dynamic> json) => Product(
+    id: json['id'] as String,
+    sku: json['sku'] as String,
+    name: json['name'] as String,
+    category: ProductCategory.values.firstWhere(
+      (value) => value.name == json['category'],
+    ),
+    unit: json['unit'] as String,
+    stock: (json['stock'] as num).toInt(),
+    minStock: (json['minStock'] as num).toInt(),
+    buyPrice: (json['buyPrice'] as num).toInt(),
+    sellPrice: (json['sellPrice'] as num).toInt(),
+    supplier: json['supplier'] as String? ?? '',
+    expiryDate: json['expiryDate'] == null
+        ? null
+        : DateTime.parse(json['expiryDate'] as String),
+    photoBase64: json['photoBase64'] as String?,
+  );
 }
 
 class StockMovement {
@@ -121,4 +160,24 @@ class StockMovement {
   final int quantity;
   final String note;
   final DateTime timestamp;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'productId': productId,
+    'productName': productName,
+    'type': type.name,
+    'quantity': quantity,
+    'note': note,
+    'timestamp': timestamp.toIso8601String(),
+  };
+
+  factory StockMovement.fromJson(Map<String, dynamic> json) => StockMovement(
+    id: json['id'] as String,
+    productId: json['productId'] as String,
+    productName: json['productName'] as String,
+    type: MovementType.values.firstWhere((value) => value.name == json['type']),
+    quantity: (json['quantity'] as num).toInt(),
+    note: json['note'] as String,
+    timestamp: DateTime.parse(json['timestamp'] as String),
+  );
 }

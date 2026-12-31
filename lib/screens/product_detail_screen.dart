@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../data/inventory_store.dart';
@@ -53,10 +55,7 @@ class ProductDetailScreen extends StatelessWidget {
             ],
           ),
           body: SafeArea(
-            child: ProductDetailContent(
-              store: store,
-              product: product,
-            ),
+            child: ProductDetailContent(store: store, product: product),
           ),
         );
       },
@@ -66,10 +65,8 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _openEdit(BuildContext context, Product product) async {
     await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => ProductFormScreen(
-          store: store,
-          existingProduct: product,
-        ),
+        builder: (_) =>
+            ProductFormScreen(store: store, existingProduct: product),
       ),
     );
   }
@@ -135,6 +132,10 @@ class ProductDetailContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (product.photoBase64 != null) ...[
+            _productPhoto(product.photoBase64!),
+            const SizedBox(height: 16),
+          ],
           Card(
             elevation: 0,
             color: theme.colorScheme.surfaceContainerLow,
@@ -226,8 +227,7 @@ class ProductDetailContent extends StatelessWidget {
                                   ),
                                   FilledButton(
                                     style: FilledButton.styleFrom(
-                                      backgroundColor:
-                                          theme.colorScheme.error,
+                                      backgroundColor: theme.colorScheme.error,
                                     ),
                                     onPressed: () =>
                                         Navigator.of(dialogContext).pop(true),
@@ -251,10 +251,7 @@ class ProductDetailContent extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Stok Tersedia',
-                        style: theme.textTheme.labelLarge,
-                      ),
+                      Text('Stok Tersedia', style: theme.textTheme.labelLarge),
                       Text(
                         '${product.stock} ${product.unit} (Min: ${product.minStock})',
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -292,11 +289,11 @@ class ProductDetailContent extends StatelessWidget {
                           onPressed: product.stock <= 0
                               ? null
                               : () => showStockAdjustSheet(
-                                    context: context,
-                                    product: product,
-                                    initialType: MovementType.keluar,
-                                    onSubmit: store.adjustStock,
-                                  ),
+                                  context: context,
+                                  product: product,
+                                  initialType: MovementType.keluar,
+                                  onSubmit: store.adjustStock,
+                                ),
                           icon: const Icon(Icons.remove),
                           label: const Text('Stok Keluar'),
                         ),
@@ -412,6 +409,25 @@ class ProductDetailContent extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Widget _productPhoto(String encoded) {
+  try {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.memory(
+        base64Decode(encoded),
+        height: 200,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox(
+          height: 80,
+          child: Center(child: Text('Foto tidak dapat ditampilkan.')),
+        ),
+      ),
+    );
+  } on FormatException {
+    return const Text('Data foto tidak valid.');
   }
 }
 

@@ -1,25 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:ministok/main.dart';
+import 'package:ministok/data/inventory_store.dart';
+import 'package:ministok/screens/auth_screen.dart';
+import 'package:ministok/screens/home_shell.dart';
 
 void main() {
-  testWidgets('MiniStok renders adaptively on portrait and wider screens', (
-    WidgetTester tester,
+  testWidgets('dashboard stays usable in portrait, landscape and tablet', (
+    tester,
   ) async {
-    // Default test surface (800x600) uses NavigationRail.
-    await tester.pumpWidget(const MiniStokApp());
-    expect(find.text('MiniStok — Ringkasan'), findsOneWidget);
-    expect(find.byType(NavigationRail), findsOneWidget);
-
-    // Compact portrait phone (390x844) uses NavigationBar.
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
+    final store = InventoryStore();
+    addTearDown(() {
+      store.close();
+      store.dispose();
+    });
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MiniStokApp());
+    for (final size in [
+      const Size(390, 844),
+      const Size(844, 390),
+      const Size(1100, 800),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            textScaler: const TextScaler.linear(1.5),
+          ),
+          child: MaterialApp(home: HomeShell(store: store)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('MiniStok — Ringkasan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('sign-in form explains invalid email input', (tester) async {
+    final store = InventoryStore();
+    addTearDown(() {
+      store.close();
+      store.dispose();
+    });
+    await tester.pumpWidget(MaterialApp(home: AuthScreen(store: store)));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Masukkan alamat email yang valid.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

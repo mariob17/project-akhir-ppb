@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_store.dart';
 import '../models/product.dart';
+import '../utils/device_actions.dart';
 import 'dashboard_screen.dart';
 import 'inventory_list_screen.dart';
 import 'stock_log_screen.dart';
@@ -32,17 +33,26 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  Future<void> _signOut() async {
+    try {
+      await widget.store.signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Tidak dapat keluar dengan aman: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final isWideTablet = size.width >= 840;
-    final useRail = size.width >= 600 || (size.height < 500 && size.width >= 480);
+    final useRail =
+        size.width >= 600 || (size.height < 500 && size.width >= 480);
 
     final pages = [
-      DashboardScreen(
-        store: widget.store,
-        onOpenInventory: _openInventory,
-      ),
+      DashboardScreen(store: widget.store, onOpenInventory: _openInventory),
       InventoryListScreen(
         store: widget.store,
         initialStatusFilter: _inventoryFilter,
@@ -86,54 +96,95 @@ class _HomeShellState extends State<HomeShell> {
       ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_selectedIndex]),
-      ),
-      body: SafeArea(
-        child: useRail
-            ? Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _selectedIndex,
-                    extended: isWideTablet,
-                    labelType: isWideTablet
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    onDestinationSelected: (index) {
-                      setState(() {
-                        if (index != 1) _inventoryFilter = null;
-                        _selectedIndex = index;
-                      });
-                    },
-                    destinations: railDestinations,
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(
-                    child: IndexedStack(
-                      index: _selectedIndex,
-                      children: pages,
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _titles[_selectedIndex],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'Sinkronkan data',
+              onPressed: widget.store.synchronize,
+              icon: Badge(
+                isLabelVisible: widget.store.pendingChanges > 0,
+                label: Text('${widget.store.pendingChanges}'),
+                child: const Icon(Icons.sync),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Ekspor inventaris',
+              onPressed: () => shareInventory(context, widget.store),
+              icon: const Icon(Icons.ios_share),
+            ),
+            IconButton(
+              tooltip: 'Keluar',
+              onPressed: _signOut,
+              icon: const Icon(Icons.logout),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (widget.store.statusMessage != null)
+                MaterialBanner(
+                  content: Text(widget.store.statusMessage!),
+                  actions: [
+                    TextButton(
+                      onPressed: widget.store.clearStatusMessage,
+                      child: const Text('Tutup'),
                     ),
-                  ),
-                ],
-              )
-            : IndexedStack(
-                index: _selectedIndex,
-                children: pages,
+                  ],
+                ),
+              Expanded(
+                child: useRail
+                    ? Row(
+                        children: [
+                          NavigationRail(
+                            selectedIndex: _selectedIndex,
+                            extended: isWideTablet,
+                            labelType: isWideTablet
+                                ? NavigationRailLabelType.none
+                                : NavigationRailLabelType.all,
+                            onDestinationSelected: (index) {
+                              setState(() {
+                                if (index != 1) _inventoryFilter = null;
+                                _selectedIndex = index;
+                              });
+                            },
+                            destinations: railDestinations,
+                          ),
+                          const VerticalDivider(width: 1),
+                          Expanded(
+                            child: IndexedStack(
+                              index: _selectedIndex,
+                              children: pages,
+                            ),
+                          ),
+                        ],
+                      )
+                    : IndexedStack(index: _selectedIndex, children: pages),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: useRail
+            ? null
+            : NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) {
+                  setState(() {
+                    if (index != 1) _inventoryFilter = null;
+                    _selectedIndex = index;
+                  });
+                },
+                destinations: destinations,
               ),
       ),
-      bottomNavigationBar: useRail
-          ? null
-          : NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() {
-                  if (index != 1) _inventoryFilter = null;
-                  _selectedIndex = index;
-                });
-              },
-              destinations: destinations,
-            ),
     );
   }
 }

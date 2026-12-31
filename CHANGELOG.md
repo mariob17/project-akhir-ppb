@@ -21,3 +21,61 @@
   - **Prompt kunci (apa adanya):**
     > `halo apakah kamu bisa membantu saya membantu tugas saya dengan membaca readme.md yang sedang saya buka saya ingin membuat scope aplikasi saya yaitu menjadi manajemen inventaris barang sebuah minimarket kecil. coba ikuti aturan readme.md ini dan buatlah secara bertahap dimulai dari G1 dulu dan jangan lanjut mengerjakan data selanjutnya`
   - **Perubahan manual yang dilakukan sendiri:** *(WAJIB Anda isi setelah meninjau dan mencoba kode ini di perangkat/emulator Anda, misalnya: menyesuaikan daftar barang awal minimarket, mengubah skema warna/teks UI, memverifikasi responsivitas di 3 ukuran layar, dan memastikan Anda memahami seluruh alur kode untuk sesi tanya jawab.)*
+
+## Gate 2 — Data (P10)
+
+**Status:** Implementasi tersedia; verifikasi Supabase/perangkat dan penyerahan masih perlu dilakukan.
+
+**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
+
+- **Jadi**
+  - Menambahkan Supabase Auth dan operasi REST langsung untuk membaca, membuat/memperbarui, serta menghapus produk.
+  - Cache produk, mutasi, dan antrean perubahan disimpan lokal; access token disimpan terpisah di secure storage.
+  - Antrean offline dikirim ulang ketika sinkronisasi dijalankan. Gangguan jaringan, sesi kedaluwarsa, dan penolakan server memberi pesan berbeda.
+- **Macet**
+  - Belum diuji dengan URL/proyek Supabase nyata, token rusak, dan mode pesawat pada perangkat.
+- **Keputusan**
+  - Memilih HTTP REST langsung dengan URL/key saat runtime, SharedPreferences untuk cache, dan secure storage untuk token; tidak menaruh rahasia server di source code.
+  - Riwayat mutasi dan foto masih lokal; tabel server hanya menyimpan produk.
+- **AI**
+  - AI membantu mengembangkan klien REST, cache/antrean lokal, dan dokumentasi skema. Pemilik proyek perlu meninjau kode, mengisi perubahan manual, dan mencatat hasil uji perangkat sendiri.
+
+**Peer review:** `<ISI_HASIL_PEER_REVIEW_SIKLUS_1>`
+
+## Gate 3 — Arsitektur & Kualitas (P13)
+
+**Status:** State terpusat dan test disiapkan; fitur perangkat tersedia. Jalankan dan verifikasi seluruhnya sebelum menandai gate selesai.
+
+**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
+
+- **Jadi**
+  - `InventoryStore` menjadi sumber state bersama untuk produk, mutasi, autentikasi, cache, dan antrean sinkronisasi.
+  - Test logika menguji status stok, batas kadaluarsa, serialisasi, serta validasi dan perubahan mutasi. Widget test menguji form masuk dan tiga ukuran/orientasi layar pada skala teks 150%.
+  - Verifikasi mutasi: mengubah batas status stok habis membuat test status stok gagal (stok 0 terbaca menipis); perubahan dikembalikan dan test normal dijalankan lagi.
+  - Alur form memakai galeri untuk foto produk dan fitur berbagi perangkat untuk mengekspor JSON.
+- **Macet**
+  - Izin galeri ditolak, perangkat tanpa plugin, dan test di perangkat bersih harus tetap diperiksa pada perangkat/emulator sasaran.
+- **Keputusan**
+  - Memilih `ChangeNotifier` bawaan Flutter karena kebutuhan MiniStok kecil dan state inventaris perlu dikonsumsi beberapa layar. Menolak state lokal terpisah per layar agar perubahan stok dan antrean offline tetap konsisten. Jika jumlah fitur/state tumbuh sepuluh kali lipat, pecah store per domain dan evaluasi solusi state teruji seperti Riverpod/Bloc.
+- **Saran AI yang ditolak**
+  - `<GANTI_DENGAN_SARAN_AI_YANG_BENAR-BENAR_DITOLAK, ALASAN, DAN PILIHAN_PENGGANTI.>`
+- **AI**
+  - AI membantu menambah test dan akses fitur galeri/berbagi. Jalankan test dari nol dan catat satu saran yang benar-benar ditolak berdasarkan konteks proyek sebelum penyerahan.
+
+**Peer review:** `<ISI_HASIL_PEER_REVIEW_SIKLUS_2>`
+
+## Gate 4 — Rilis (P15)
+
+**Status:** Belum siap diserahkan sebagai rilis bertanda tangan; bukti perangkat, keystore, dan profiling belum tersedia.
+
+**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
+
+- **Jadi**
+  - README menjelaskan setup dari nol, konfigurasi backend, arsitektur, dan keterbatasan yang diketahui.
+  - Kunci Supabase dan keystore tidak ditanamkan di source code.
+- **Macet**
+  - Belum dibuat/dipasang build release bertanda tangan. Belum ada hasil profiling dan pengukuran sebelum/sesudah yang dapat dicatat dengan jujur.
+- **Keputusan**
+  - Jangan memakai signing debug untuk distribusi. Buat keystore lokal milik pemilik aplikasi, simpan kredensial di luar repository, lalu profil build release di perangkat sasaran sebelum menyatakan aplikasi siap rilis.
+- **AI**
+  - `<TULIS_SATU_PARAGRAF_REFLEKSI_PENGALAMAN_AI_SEPANJANG_SEMESTER; GANTI_PLACEHOLDER_INI>`
