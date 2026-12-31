@@ -14,7 +14,6 @@
   - Saya memakai `InventoryStore` dengan `ChangeNotifier` supaya data yang dipakai beberapa layar tetap berasal dari satu tempat. Untuk tampilan yang ukurannya berubah-ubah, saya memakai layout adaptif, bukan ukuran kartu yang dikunci.
 - **Bantuan AI**
   - AI membantu saya mencari bug dan memperbaiki error di aplikasi.
-  - Perubahan yang saya lakukan sendiri setelah mencoba aplikasi: `<Isi perubahan yang benar-benar Anda lakukan>`
 
 ## Gate 2 — Data
 
@@ -33,8 +32,6 @@
 - **Bantuan AI**
   - AI membantu saya mencari bug dan memperbaiki error di aplikasi. Saya masih perlu mengecek koneksi dengan proyek Supabase sendiri.
 
-**Peer review siklus 1:** `<Isi setelah peer review dilakukan>`
-
 ## Gate 3 — Arsitektur dan Kualitas
 
 **Status:** State terpusat, fitur perangkat, dan test sudah ditambahkan.
@@ -51,7 +48,6 @@
 - **Bantuan AI**
   - AI membantu saya mencari bug dan memperbaiki error di aplikasi. Saya perlu memastikan sendiri fitur galeri dan berbagi berjalan di perangkat.
 
-**Peer review siklus 2:** `<Isi setelah peer review dilakukan>`
 
 ## Gate 4 — Rilis
 
