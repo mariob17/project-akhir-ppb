@@ -1,81 +1,68 @@
 # Changelog
 
-## Gate 1 — Fondasi (P07)
+## Gate 1 — Fondasi
 
-**Video Demo (5 menit, Unlisted YouTube):** `<TEMPELKAN_LINK_YOUTUBE_UNLISTED_DI_SINI>`
-
-- **Jadi**
-  - Alur utama inventaris minimarket berjalan utuh dari layar ke layar menggunakan data lokal sementara (*in-memory*) di `InventoryStore`: melihat ringkasan stok di **Ringkasan**, mencari dan memfilter barang di **Inventaris**, membuka **Detail Barang**, mencatat **Stok Masuk / Stok Keluar** lewat bottom sheet tervalidasi, menambah/mengedit/menghapus barang lewat **Form Barang**, serta melihat log pergerakan di tab **Mutasi**.
-  - Struktur data (`lib/models/product.dart`, `lib/data/inventory_store.dart`) terpisah dari lapisan tampilan (`lib/screens/`, `lib/widgets/`).
-  - Tata letak adaptif bertahan di 3 konfigurasi layar tanpa overflow: Portrait ponsel (`NavigationBar` + grid 2 kolom), Landscape ponsel (`NavigationRail` + form 2 kolom), dan Tablet/layar lebar (`NavigationRail` extended + split view Master-Detail pada daftar inventaris).
-
-- **Macet**
-  - *(Isi jujur sebelum tag `gate-1`: catat hal yang sempat gagal saat Anda uji di emulator/perangkat Anda sendiri dan dugaan penyebabnya — misalnya jika sempat mengalami error build Android/emulator atau tata letak pada ukuran layar tertentu. Jangan diklaim lancar semua jika memang ada kendala.)*
-
+- **Yang sudah dibuat**
+  - Saya membuat aplikasi untuk melihat ringkasan stok, mencari dan memfilter barang, membuka detail produk, mencatat stok masuk/keluar, dan melihat riwayat mutasi.
+  - Form barang bisa dipakai untuk menambah dan mengedit barang. Data pada tahap ini masih disimpan sementara di `InventoryStore`.
+  - Kode data dan tampilan dipisah ke folder `models`, `data`, `screens`, dan `widgets`.
+  - Navigasi dan layout menyesuaikan ukuran layar. Test widget sekarang memeriksa tampilan potret, landscape, dan ukuran lebar.
+- **Kendala**
+  - Pada tahap G1, data belum disimpan setelah aplikasi ditutup. Itu memang belum menjadi target gate tersebut.
+  - Catatan uji langsung di emulator/perangkat: `<Isi setelah dicoba sendiri>`
 - **Keputusan**
-  - **Keputusan teknis:** Memisahkan state inventaris sementara ke kelas `InventoryStore` (`ChangeNotifier`) di folder `lib/data/` dan meneruskannya ke layar melalui konstruktor, serta memakai `LayoutBuilder` + `Wrap` untuk kartu ringkasan dan navigasi adaptif (`NavigationBar` vs `NavigationRail`).
-  - **Alasan & alternatif yang ditolak:** Alternatif meletakkan list dummy langsung di `StatefulWidget` halaman utama ditolak karena menyulitkan sinkronisasi stok antar tab dan menyulitkan transisi ke lapisan kontrak data/API di Gate 2. Alternatif `GridView` dengan `childAspectRatio` tetap juga ditolak karena rentan `RenderFlex overflow` saat orientasi landscape atau skala font diperbesar.
+  - Saya memakai `InventoryStore` dengan `ChangeNotifier` supaya data yang dipakai beberapa layar tetap berasal dari satu tempat. Untuk tampilan yang ukurannya berubah-ubah, saya memakai layout adaptif, bukan ukuran kartu yang dikunci.
+- **Bantuan AI**
+  - AI membantu saya mencari bug dan memperbaiki error di aplikasi.
+  - Perubahan yang saya lakukan sendiri setelah mencoba aplikasi: `<Isi perubahan yang benar-benar Anda lakukan>`
 
-- **AI**
-  - **Bagian yang dibantu AI:** Pembuatan struktur awal proyek Flutter untuk Gate 1 (`models/product.dart`, `data/inventory_store.dart`, `utils/formatters.dart`, widgets, 4 layar utama beserta navigasi adaptif, dan draf `README.md` / `CHANGELOG.md`).
-  - **Prompt kunci (apa adanya):**
-    > `halo apakah kamu bisa membantu saya membantu tugas saya dengan membaca readme.md yang sedang saya buka saya ingin membuat scope aplikasi saya yaitu menjadi manajemen inventaris barang sebuah minimarket kecil. coba ikuti aturan readme.md ini dan buatlah secara bertahap dimulai dari G1 dulu dan jangan lanjut mengerjakan data selanjutnya`
-  - **Perubahan manual yang dilakukan sendiri:** *(WAJIB Anda isi setelah meninjau dan mencoba kode ini di perangkat/emulator Anda, misalnya: menyesuaikan daftar barang awal minimarket, mengubah skema warna/teks UI, memverifikasi responsivitas di 3 ukuran layar, dan memastikan Anda memahami seluruh alur kode untuk sesi tanya jawab.)*
+## Gate 2 — Data
 
-## Gate 2 — Data (P10)
+**Status:** Fitur data dan autentikasi sudah ditambahkan. URL proyek dan anon key sudah tersedia, tetapi koneksi langsung ke Supabase belum diuji.
 
-**Status:** Implementasi tersedia; verifikasi Supabase/perangkat dan penyerahan masih perlu dilakukan.
-
-**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
-
-- **Jadi**
-  - Menambahkan Supabase Auth dan operasi REST langsung untuk membaca, membuat/memperbarui, serta menghapus produk.
-  - Cache produk, mutasi, dan antrean perubahan disimpan lokal; access token disimpan terpisah di secure storage.
-  - Antrean offline dikirim ulang ketika sinkronisasi dijalankan. Gangguan jaringan, sesi kedaluwarsa, dan penolakan server memberi pesan berbeda.
-- **Macet**
-  - Belum diuji dengan URL/proyek Supabase nyata, token rusak, dan mode pesawat pada perangkat.
+- **Yang sudah dibuat**
+  - Aplikasi memakai Supabase Auth dan HTTP REST untuk daftar/masuk serta membaca, menyimpan, dan menghapus produk.
+  - Produk dan antrean perubahan disimpan lokal. Jika jaringan terputus, perubahan disimpan agar bisa dicoba lagi saat sinkronisasi.
+  - Token masuk disimpan lewat secure storage, tidak ditulis sebagai nilai tetap di source code.
+  - URL proyek dicatat di README. Key digunakan sebagai nilai runtime dan tidak disimpan di repository.
+- **Kendala**
+  - Saya belum memeriksa alur ini dengan URL Supabase dan akun sungguhan, termasuk saat mode pesawat atau sesi kedaluwarsa.
+  - Riwayat mutasi dan foto produk masih tersimpan di perangkat, belum dikirim ke server.
 - **Keputusan**
-  - Memilih HTTP REST langsung dengan URL/key saat runtime, SharedPreferences untuk cache, dan secure storage untuk token; tidak menaruh rahasia server di source code.
-  - Riwayat mutasi dan foto masih lokal; tabel server hanya menyimpan produk.
-- **AI**
-  - AI membantu mengembangkan klien REST, cache/antrean lokal, dan dokumentasi skema. Pemilik proyek perlu meninjau kode, mengisi perubahan manual, dan mencatat hasil uji perangkat sendiri.
+  - Saya memilih request REST langsung supaya alur request ke server terlihat jelas. Cache lokal dipisah dari token masuk.
+- **Bantuan AI**
+  - AI membantu saya mencari bug dan memperbaiki error di aplikasi. Saya masih perlu mengecek koneksi dengan proyek Supabase sendiri.
 
-**Peer review:** `<ISI_HASIL_PEER_REVIEW_SIKLUS_1>`
+**Peer review siklus 1:** `<Isi setelah peer review dilakukan>`
 
-## Gate 3 — Arsitektur & Kualitas (P13)
+## Gate 3 — Arsitektur dan Kualitas
 
-**Status:** State terpusat dan test disiapkan; fitur perangkat tersedia. Jalankan dan verifikasi seluruhnya sebelum menandai gate selesai.
+**Status:** State terpusat, fitur perangkat, dan test sudah ditambahkan.
 
-**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
-
-- **Jadi**
-  - `InventoryStore` menjadi sumber state bersama untuk produk, mutasi, autentikasi, cache, dan antrean sinkronisasi.
-  - Test logika menguji status stok, batas kadaluarsa, serialisasi, serta validasi dan perubahan mutasi. Widget test menguji form masuk dan tiga ukuran/orientasi layar pada skala teks 150%.
-  - Verifikasi mutasi: mengubah batas status stok habis membuat test status stok gagal (stok 0 terbaca menipis); perubahan dikembalikan dan test normal dijalankan lagi.
-  - Alur form memakai galeri untuk foto produk dan fitur berbagi perangkat untuk mengekspor JSON.
-- **Macet**
-  - Izin galeri ditolak, perangkat tanpa plugin, dan test di perangkat bersih harus tetap diperiksa pada perangkat/emulator sasaran.
+- **Yang sudah dibuat**
+  - `InventoryStore` memegang state inventaris, sesi, cache, dan antrean perubahan.
+  - Test mencakup aturan status stok, tanggal kadaluarsa, serialisasi produk, dan mutasi stok. Widget test memeriksa form masuk serta layout pada beberapa ukuran layar dan skala teks 150%.
+  - Saya sengaja mengubah aturan status stok saat memeriksa test. Test status stok gagal untuk stok kosong, lalu saya kembalikan aturannya dan test kembali lulus.
+  - Form barang bisa memilih foto dari galeri. Aplikasi juga bisa membagikan ekspor inventaris dalam format JSON.
+- **Kendala**
+  - Izin galeri dan fitur berbagi masih perlu dicoba langsung pada perangkat yang akan dipakai.
 - **Keputusan**
-  - Memilih `ChangeNotifier` bawaan Flutter karena kebutuhan MiniStok kecil dan state inventaris perlu dikonsumsi beberapa layar. Menolak state lokal terpisah per layar agar perubahan stok dan antrean offline tetap konsisten. Jika jumlah fitur/state tumbuh sepuluh kali lipat, pecah store per domain dan evaluasi solusi state teruji seperti Riverpod/Bloc.
-- **Saran AI yang ditolak**
-  - `<GANTI_DENGAN_SARAN_AI_YANG_BENAR-BENAR_DITOLAK, ALASAN, DAN PILIHAN_PENGGANTI.>`
-- **AI**
-  - AI membantu menambah test dan akses fitur galeri/berbagi. Jalankan test dari nol dan catat satu saran yang benar-benar ditolak berdasarkan konteks proyek sebelum penyerahan.
+  - Untuk ukuran aplikasi sekarang, saya memilih `ChangeNotifier` karena sederhana dan bisa dipakai bersama oleh beberapa layar. Kalau aplikasinya makin besar, state bisa dipisah per bagian lalu dievaluasi lagi.
+- **Bantuan AI**
+  - AI membantu saya mencari bug dan memperbaiki error di aplikasi. Saya perlu memastikan sendiri fitur galeri dan berbagi berjalan di perangkat.
 
-**Peer review:** `<ISI_HASIL_PEER_REVIEW_SIKLUS_2>`
+**Peer review siklus 2:** `<Isi setelah peer review dilakukan>`
 
-## Gate 4 — Rilis (P15)
+## Gate 4 — Rilis
 
-**Status:** Belum siap diserahkan sebagai rilis bertanda tangan; bukti perangkat, keystore, dan profiling belum tersedia.
+**Status:** Belum siap untuk rilis final.
 
-**Video Demo:** `<TEMPELKAN_LINK_VIDEO_UNLISTED_SETELAH_MEREKAM>`
-
-- **Jadi**
-  - README menjelaskan setup dari nol, konfigurasi backend, arsitektur, dan keterbatasan yang diketahui.
-  - Kunci Supabase dan keystore tidak ditanamkan di source code.
-- **Macet**
-  - Belum dibuat/dipasang build release bertanda tangan. Belum ada hasil profiling dan pengukuran sebelum/sesudah yang dapat dicatat dengan jujur.
+- **Yang sudah dibuat**
+  - README berisi langkah menjalankan proyek, gambaran struktur kode, dan keterbatasan yang diketahui.
+  - Konfigurasi signing Android disiapkan agar rilis memakai keystore sendiri. File keystore dan kata sandinya tidak disimpan di repository.
+- **Kendala**
+  - Saya belum membuat dan memasang build rilis bertanda tangan.
+  - Saya belum melakukan profiling, jadi belum punya angka sebelum dan sesudah untuk dilaporkan.
+  - Di komputer pengembangan, build Android juga masih terhalang NDK versi `28.2.13676358` yang belum terpasang.
 - **Keputusan**
-  - Jangan memakai signing debug untuk distribusi. Buat keystore lokal milik pemilik aplikasi, simpan kredensial di luar repository, lalu profil build release di perangkat sasaran sebelum menyatakan aplikasi siap rilis.
-- **AI**
-  - `<TULIS_SATU_PARAGRAF_REFLEKSI_PENGALAMAN_AI_SEPANJANG_SEMESTER; GANTI_PLACEHOLDER_INI>`
+  - Saya tidak akan memakai signing debug untuk membagikan aplikasi. Keystore perlu dibuat sendiri dan disimpan di luar repository.

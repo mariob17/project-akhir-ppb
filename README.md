@@ -41,12 +41,14 @@ MiniStok adalah aplikasi Flutter sederhana untuk membantu minimarket kecil menca
    grant select, insert, update, delete on public.products to authenticated;
    ```
 
-3. Ambil Project URL dan anon/publishable key dari pengaturan Supabase. Jangan pernah memakai `service_role` key di aplikasi. Masukkan nilai saat menjalankan aplikasi (jangan menambahkannya ke source control):
+3. Project URL dari anon key yang diberikan adalah `https://emvqjhmykrvzdpttezmg.supabase.co`. Masukkan URL dan anon/publishable key saat menjalankan aplikasi. Jangan pernah memakai `service_role` key di aplikasi atau menyimpan key di source control:
 
    ```powershell
    flutter pub get
-   flutter run --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co --dart-define=SUPABASE_ANON_KEY=PUBLIC_ANON_KEY
+   flutter run --dart-define=SUPABASE_URL=https://emvqjhmykrvzdpttezmg.supabase.co --dart-define=SUPABASE_ANON_KEY=PASTE_PUBLIC_ANON_KEY_HERE
    ```
+
+   Ganti `PASTE_PUBLIC_ANON_KEY_HERE` dengan anon/publishable key yang Anda berikan. Key hanya diteruskan ke proses build lokal dan tidak dimasukkan ke file proyek.
 
 4. Daftar akun dari aplikasi, konfirmasi email bila diwajibkan konfigurasi Supabase, lalu masuk. Produk contoh lokal akan diunggah saat akun baru belum memiliki data.
 
